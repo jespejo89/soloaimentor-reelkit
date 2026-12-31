@@ -1,0 +1,20 @@
+{
+  "slug": "weekly_review",
+  "voice": "am_echo",
+  "speed": 1.25,
+  "scenes": [
+    {"say": "Busy isn't the same as progress.", "type": "hook", "size": 124,
+     "lines": [["BUSY", "ISN'T"], ["THE*o", "SAME"], ["AS", "PROGRESS.*l"]]},
+    {"say": "Every Friday, do one fifteen minute review.", "type": "stat",
+     "top": {"value": "15", "unit": "MIN"}, "bottom": {"value": 1, "unit": "REVIEW A WEEK"}, "on": "review"},
+    {"say": "First, dump everything. What you did, what slipped, and what's on your mind.", "type": "checklist", "label": "STEP 1: BRAIN DUMP",
+     "items": [{"text": "What you did", "on": "did"}, {"text": "What slipped", "on": "slipped"}, {"text": "What's on your mind", "on": "mind"}]},
+    {"say": "Then ask Claude to be your business coach.", "type": "prompt", "label": "STEP 2: PASTE THIS", "note": "into Claude",
+     "text": "Act as my business coach. What moved the business forward, what was busywork, and my top 3 priorities?", "button": "Run"},
+    {"say": "Last, put your top three priorities on next week's calendar.", "type": "calendar", "title": "Next week", "counter_label": "priorities booked",
+     "days": [{"d": "MON", "tag": "#1", "color": "l", "on": "top"}, {"d": "WED", "tag": "#2", "color": "c", "on": "three"}, {"d": "FRI", "tag": "#3", "color": "v", "on": "priorities"}]},
+    {"say": "Less busywork. More of the work that grows the business.", "type": "checklist", "label": "THE RESULT",
+     "items": [{"text": "Less busywork", "on": "busywork"}, {"text": "Work that grows the business", "on": "grows"}]},
+    {"say": "Follow for more fifteen minute systems.", "type": "cta", "sub": "for more 15-minute systems"}
+  ]
+}

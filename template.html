@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+.stepn{width:76px;height:76px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:44px;color:#0A0A0C;flex:none}
+.scene.cta{justify-content:flex-start;padding-top:760px}
+</style></head>
+<body>
+<div class="glow" id="gOrange"></div><div class="glow" id="gLime"></div><div class="glow" id="gCyan"></div><div class="glow" id="gGreen"></div><div class="glow" id="gVio"></div>
+<div id="cam"></div>
+<div id="cap"></div>
+<div id="handle">@soloaimentor</div>
+<div id="spw"><div id="spb">
+<svg id="sp" viewBox="130 95 764 735">
+ <g transform="translate(512 480) scale(1.17) translate(-512 -470)">
+  <line x1="512" y1="300" x2="512" y2="225" stroke="#1F2A44" stroke-width="24" stroke-linecap="round"/>
+  <circle id="ant" cx="512" cy="200" r="36" fill="#F5C242"/>
+  <rect x="212" y="430" width="50" height="170" rx="22" fill="#1F2A44"/>
+  <rect x="762" y="430" width="50" height="170" rx="22" fill="#1F2A44"/>
+  <rect x="250" y="300" width="524" height="430" rx="115" fill="#F3EEE3" stroke="#1F2A44" stroke-width="28"/>
+  <rect x="318" y="385" width="388" height="180" rx="90" fill="#1F2A44"/>
+  <g id="gL"></g><g id="gR"></g>
+  <path id="smile" d="M445 635 Q512 682 579 635" fill="none" stroke="#1F2A44" stroke-width="18" stroke-linecap="round"/>
+  <rect id="mo" x="467" y="625" width="90" height="30" rx="15" fill="#1F2A44" opacity="0"/>
+ </g>
+</svg></div></div>
+<div id="grain"></div><div id="vig"></div>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="scenes.js"></script>
+<script>
+const T = window.TIMING, SC = window.SCRIPT;
+const S = T.scenes.map(s => s.start), END = T.total;
+window.CUES = [];
+const frameFns = []; const ctaScenes = new Set();
+const ctx = {
+  S, END, back: 'back.out(1.8)', spring: 'elastic.out(1, 0.55)',
+  cue: (type, t, gain) => window.CUES.push({type, t: +t.toFixed(3), gain: gain || 1}),
+  wt(i, sub) { sub = String(sub).toLowerCase().replace(/[^a-z0-9]/g, ''); const w = T.scenes[i].words.find(x => x.w.toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(sub)); return w ? w.t0 : S[i] + .3; },
+  $$: sel => Array.from(document.querySelectorAll(sel)),
+  frame: fn => frameFns.push(fn),
+  isCta: i => ctaScenes.add(i),
+};
+function gearSVG(cx, cy) { let s = ''; for (let i = 0; i < 8; i++) s += `<rect x="${cx-12}" y="${cy-54}" width="24" height="18" rx="4" fill="#F5C242" transform="rotate(${45*i} ${cx} ${cy})"/>`;
+  return s + `<circle cx="${cx}" cy="${cy}" r="40" fill="#F5C242"/><circle cx="${cx}" cy="${cy}" r="14.4" fill="#1F2A44"/><circle cx="${cx-18}" cy="${cy-18}" r="5.6" fill="#FFF3C4"/>`; }
+document.getElementById('gL').innerHTML = gearSVG(425, 475); document.getElementById('gR').innerHTML = gearSVG(599, 475);
+
+// build scenes
+const cam = document.getElementById('cam'); const built = [];
+SC.scenes.forEach((sc, i) => {
+  const b = window.SCENES[sc.type](i, sc, ctx); built.push(b);
+  const el = document.createElement('section'); el.className = 'scene' + (b.cls ? ' ' + b.cls : ''); el.id = 's' + i; el.innerHTML = b.html; cam.appendChild(el);
+});
+const tl = gsap.timeline({paused: true});
+const GL = {orange: '#gOrange', lime: '#gLime', cyan: '#gCyan', green: '#gGreen', violet: '#gVio'};
+const GLOW_CYCLE = ['lime', 'cyan', 'violet', 'lime', 'cyan', 'lime', 'green', 'green'];
+SC.scenes.forEach((sc, i) => {
+  const t = i === 0 ? 0 : S[i];
+  const g = GL[sc.glow || (i === 0 ? 'orange' : (sc.type === 'cta' ? 'lime' : GLOW_CYCLE[(i - 1) % GLOW_CYCLE.length]))];
+  Object.values(GL).forEach(id => tl.to(id, {opacity: id === g ? 1 : 0, duration: .5, ease: 'sine.inOut'}, t));
+  const el = '#s' + i;
+  if (i === 0) tl.set(el, {opacity: 1}, 0);
+  else { tl.fromTo(el, {opacity: 0, scale: .9, filter: 'blur(14px)'}, {opacity: 1, scale: 1, filter: 'blur(0px)', duration: .45, ease: 'power3.out'}, t); ctx.cue('whoosh', t - .05);
+         tl.to('#s' + (i - 1), {opacity: 0, scale: 1.08, filter: 'blur(14px)', duration: .3, ease: 'power2.in'}, t - .3); }
+  tl.fromTo(el, {y: 0}, {y: -18, duration: Math.max(1, (S[i + 1] || END) - t), ease: 'none'}, t);
+  tl.fromTo('#cam', {scale: 1.045}, {scale: 1, duration: .5, ease: 'power3.out'}, Math.max(0, S[i] - .05));
+  built[i].anim(tl);
+});
+tl.fromTo('#spw', {scale: 0}, {scale: 1, duration: .7, ease: 'elastic.out(1, 0.55)'}, .15); ctx.cue('pop', .2, .8);
+tl.to({}, {duration: .01}, END);
+
+// captions: hidden on the hook (scene 0), CTA scenes and any scene with "captions": false
+function chunks(words) { const out = []; let cur = [];
+  words.forEach((w, i) => { cur.push(i); if (/[.,?!]$/.test(w.w) || cur.length === 4) { out.push(cur); cur = []; } }); if (cur.length) out.push(cur); return out; }
+let capKey = '';
+function captions(t) {
+  const cap = document.getElementById('cap'); let si = -1;
+  T.scenes.forEach((s, i) => { if (t >= s.start - .05 && t < s.start + s.dur + .15) si = i; });
+  if (si < 0 || si === 0 || ctaScenes.has(si) || SC.scenes[si].captions === false) { cap.innerHTML = ''; capKey = ''; return; }
+  const ws = T.scenes[si].words; let wi = ws.findIndex(w => t < w.t1); if (wi < 0) wi = ws.length - 1;
+  const ch = chunks(ws).find(c => c.includes(wi)); const key = si + ':' + ch[0];
+  if (key !== capKey) { cap.innerHTML = ch.map(i => `<span data-i="${i}">${ws[i].w.replace(/[.,!]$/, '')}</span>`).join(''); capKey = key; }
+  const p = Math.min(1, Math.max(0, (t - ws[ch[0]].t0) / .14));
+  cap.style.transform = `scale(${.82 + .18 * (1 - Math.pow(1 - p, 3))})`; cap.style.opacity = Math.min(1, p * 1.6);
+  cap.querySelectorAll('span').forEach(s => s.classList.toggle('on', +s.dataset.i === wi && t >= ws[wi].t0));
+}
+window.seekTo = function (t, f) {
+  tl.seek(t, false); captions(t); frameFns.forEach(fn => fn(t));
+  const a = T.amp[Math.min(f, T.amp.length - 1)] || 0, g = T.gear[Math.min(f, T.gear.length - 1)] || 0;
+  document.getElementById('gL').setAttribute('transform', `rotate(${g} 425 475)`);
+  document.getElementById('gR').setAttribute('transform', `rotate(${-g} 599 475)`);
+  const mo = document.getElementById('mo'), sm = document.getElementById('smile');
+  if (a > .14) { const h = 18 + 52 * a; mo.setAttribute('height', h); mo.setAttribute('y', 640 - h / 2); mo.setAttribute('opacity', 1); sm.setAttribute('opacity', 0); }
+  else { mo.setAttribute('opacity', 0); sm.setAttribute('opacity', 1); }
+  document.getElementById('spb').style.transform = `translateY(${Math.sin(t * 4.2) * 7}px) rotate(${Math.sin(t * 2.1) * 2.5}deg)`;
+  document.getElementById('ant').setAttribute('r', 36 + 4 * Math.sin(t * 9));
+};
+window.READY = true;
+</script>
+</body></html>

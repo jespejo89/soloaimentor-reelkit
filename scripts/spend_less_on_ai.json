@@ -1,0 +1,21 @@
+{
+  "slug": "spend_less_on_ai",
+  "voice": "am_echo",
+  "speed": 1.25,
+  "scenes": [
+    {"say": "Stop using your smartest AI for everything.", "type": "hook", "size": 116,
+     "lines": [["STOP", "USING"], ["YOUR", "SMARTEST*o"], ["AI", "FOR"], ["EVERYTHING.*l"]], "strike": {"line": 3, "on": "everything"}},
+    {"say": "Most tasks don't need it.", "type": "chat",
+     "ask": "Rewrite this caption", "reply": "Sure. Using my most expensive brain...", "on_ask": "tasks", "on_reply": "need"},
+    {"say": "Make your best AI the manager. It plans the work, and checks the result.", "type": "steps", "label": "STEP 1: THE MANAGER",
+     "steps": [{"text": "Plans the work", "on": "plans"}, {"text": "Checks the result", "on": "checks"}]},
+    {"say": "Hand the first drafts to a cheaper or free AI.", "type": "steps", "label": "STEP 2: THE WORKERS",
+     "steps": [{"text": "Captions", "on": "first"}, {"text": "Outlines", "on": "cheaper"}, {"text": "Summaries", "on": "free"}]},
+    {"say": "Then the manager reviews every draft.", "type": "prompt", "label": "REVIEW PROMPT", "note": "for your best AI",
+     "text": "Check this draft against my brief. Fix only what's wrong.", "button": "Review"},
+    {"say": "Same quality at the end, and your premium limits last way longer.", "type": "progress",
+     "bars": [{"text": "Drafted (free AI)", "max": 7, "color": "c"}, {"text": "Reviewed (best AI)", "max": 7, "color": "v"}, {"text": "Approved", "max": 7, "color": "g"}],
+     "cells": ["c", "l", "v", "c", "l", "v", "r"], "done": "Same quality"},
+    {"say": "Follow for more ways to spend less on AI.", "type": "cta", "sub": "to spend less on AI"}
+  ]
+}

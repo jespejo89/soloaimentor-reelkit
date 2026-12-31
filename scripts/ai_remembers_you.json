@@ -1,0 +1,23 @@
+{
+  "slug": "ai_remembers_you",
+  "voice": "am_echo",
+  "speed": 1.25,
+  "scenes": [
+    {"say": "Claude forgets you every single chat.", "type": "hook", "size": 124,
+     "lines": [["CLAUDE*o", "FORGETS"], ["YOU", "EVERY"], ["SINGLE", "CHAT.*l"]]},
+    {"say": "So you explain your business, again and again.", "type": "chat",
+     "old": "OK so, my business is...", "ask": "Just remember it", "reply": "Set up a Project and I will.", "on_ask": "again", "on_reply": "and"},
+    {"say": "Fix it in ten minutes, with one Project.", "type": "filecard",
+     "label": "CLAUDE PROJECT", "title": "My Business", "files": ["audience.md", "voice.md", "offers.md"], "on_toggle": "ten"},
+    {"say": "Add who you help, how you sound, and what you sell.", "type": "checklist", "label": "ADD 3 THINGS",
+     "items": [{"text": "Who you help", "on": "help"}, {"text": "How you sound", "on": "sound"}, {"text": "What you sell", "on": "sell"}]},
+    {"say": "Then give it one instruction.", "type": "prompt", "label": "PROJECT INSTRUCTIONS", "note": "set once",
+     "text": "You work for my business. Use these files, write in my voice, ask before guessing.", "button": "Save"},
+    {"say": "No more explaining at the start of every chat.", "type": "compare", "label": "SETUP PER CHAT",
+     "slow": {"text": "Re-explaining your business", "value": 5, "unit": "min", "on": "explaining"},
+     "fast": {"text": "With a Project", "value": 0, "unit": "min", "on": "every"}, "strike_on": "start", "badge": "0 min setup"},
+    {"say": "Now every chat starts already knowing you.", "type": "chat",
+     "ask": "Write this week's posts", "reply": "On it, in your voice.", "tiles": 7, "on_ask": "every", "on_reply": "knowing"},
+    {"say": "Follow for more setups like this.", "type": "cta", "sub": "for more AI setups like this"}
+  ]
+}

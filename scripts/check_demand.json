@@ -1,0 +1,20 @@
+{
+  "slug": "check_demand",
+  "voice": "am_echo",
+  "speed": 1.25,
+  "scenes": [
+    {"say": "Stop building things nobody buys.", "type": "hook", "size": 124,
+     "lines": [["STOP", "BUILDING"], ["THINGS", "NOBODY*o"], ["BUYS.*l"]]},
+    {"say": "Ask Claude to check demand first.", "type": "chat",
+     "ask": "Is anyone buying this?", "reply": "Let's check before you build.", "on_ask": "check", "on_reply": "first"},
+    {"say": "Find products released in the last three months that already sell.", "type": "checklist", "label": "LOOK FOR",
+     "items": [{"text": "Released in last 3 months", "on": "released"}, {"text": "Already selling", "on": "sell"}]},
+    {"say": "One seller can be luck. Two or more means real demand.", "type": "steps", "label": "REAL DEMAND?",
+     "steps": [{"text": "1 seller = could be luck", "on": "luck"}, {"text": "2+ sellers = real demand", "on": "demand"}]},
+    {"say": "Then paste the bad reviews into Claude.", "type": "prompt", "label": "MINE THE REVIEWS", "note": "1 to 3 star reviews",
+     "text": "List the top complaints and what buyers wish existed.", "button": "Run"},
+    {"say": "Build the version that fixes the top complaint.", "type": "chat",
+     "ask": "Give me 5 angles that fix these", "reply": "Ranked by how easy they are to make:", "tiles": 5, "on_ask": "version", "on_reply": "complaint"},
+    {"say": "Follow for more ways to build smarter.", "type": "cta", "sub": "for more AI research systems"}
+  ]
+}
