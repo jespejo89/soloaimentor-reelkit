@@ -1,3 +1,4 @@
+import os
 """Make a @soloaimentor Reel from a script file.
 Usage: python3 make_reel.py scripts/<name>.json [preview]
 Output: reels/<slug>/<slug>.mp4 and reels/<slug>/<slug>_frames.png"""
@@ -6,6 +7,9 @@ import numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sfx
 from kokoro_onnx import Kokoro
+import shutil as _sh
+_c = os.environ.get("CHROME") or _sh.which("google-chrome") or _sh.which("chromium")
+CHROME = {"executable_path": _c} if _c else {}
 from playwright.sync_api import sync_playwright
 
 KIT = os.path.dirname(os.path.abspath(__file__))
@@ -13,7 +17,8 @@ FPS, SR = 30, 24000
 script = json.load(open(sys.argv[1])); preview = "preview" in sys.argv[2:]
 slug = script["slug"]; OUT = f"{KIT}/reels/{slug}"; os.makedirs(OUT, exist_ok=True)
 VOICE, SPEED = script.get("voice", "am_echo"), script.get("speed", 1.25)
-k = Kokoro("/home/claude/tts/kokoro-v1.0-timed.onnx", "/home/claude/tts/voices-v1.0.bin")  # this build reports when each sound is spoken
+MODELS = os.environ.get("REELKIT_MODELS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"))
+k = Kokoro(os.path.join(MODELS, "kokoro-v1.0-timed.onnx"), os.path.join(MODELS, "voices-v1.0.bin"))  # this build reports when each sound is spoken
 
 def synth_timed(text):
     """Voice one line and get exact word timing from the voice engine's own sound durations."""
@@ -80,7 +85,7 @@ print(f"{slug}: {total:.1f}s, {len(scenes)} scenes")
 # ---------- frames ----------
 FR = f"{OUT}/frames"; shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--force-color-profile=srgb"])
+    b = p.chromium.launch(**CHROME, args=["--no-sandbox", "--force-color-profile=srgb"])
     pg = b.new_page(viewport={"width": 1080, "height": 1920}); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)

@@ -1,6 +1,6 @@
 """Render the @soloaimentor carousels in the Reel look. Output: carousels/<post>/slide_NN.png + grid preview + zip."""
 import json, os, shutil, sys
-sys.path.insert(0, "/home/claude/reel")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from posts_content import POSTS
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -14,7 +14,7 @@ COLOR = {"START HERE": "orange", "CONTENT": "lime", "TOOLS": "cyan", "SPEND LESS
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 covers = []
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox", "--force-color-profile=srgb"])
+    b = p.chromium.launch(args=["--no-sandbox", "--force-color-profile=srgb"])
     pg = b.new_page(viewport={"width": 1080, "height": 1350}); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(f"file://{KIT}/carousel.html"); pg.wait_for_function("window.READY === true"); pg.evaluate("document.fonts.ready")
@@ -35,6 +35,6 @@ g = Image.new("RGB", (3 * tw + 2 * gap, 3 * th + 2 * gap), (255, 255, 255))
 for k, path in enumerate(reversed(covers)):
     r, c = divmod(k, 3); g.paste(Image.open(path).convert("RGB").resize((tw, th), Image.LANCZOS), (c * (tw + gap), r * (th + gap)))
 g.save(f"{OUT}/grid_preview.png")
-shutil.copy("/home/claude/reel/posts/captions.md", f"{OUT}/captions.md")
+pass
 shutil.make_archive(f"{KIT}/soloaimentor_carousels_v2", "zip", OUT)
 print("done")
