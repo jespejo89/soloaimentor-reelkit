@@ -14,7 +14,7 @@ Keep **at least 3 posts waiting** in Buffer at all times. When fewer than 3 are 
 1. **Count what's waiting.** Use Buffer `list_posts` for the channel: count posts with status scheduled or draft that are due in the future. If 3 or more, stop and report "Queue OK: N waiting."
 2. **Decide what to make.** Need = 3 minus waiting. Keep about **5 Reels for every 2 carousels**: look at the last 7 posts in `content_log.md`, and make a carousel only if fewer than 2 of those were carousels and an unused carousel is left in `ready_carousels/`. Otherwise make a Reel.
 3. **Set up** (first time in a session): `bash setup.sh`.
-4. **Write each Reel script** as `scripts/<slug>.json`, copying the shape of the existing scripts:
+4. **Use ready scripts first.** If `content_log.md` lists a ready Reel script, render that one and use its `.caption.txt`, then remove it from the ready list. Otherwise **write each Reel script** as `scripts/<slug>.json`, copying the shape of the existing scripts:
    - Pick a topic from the pillars below that is **not** in `content_log.md` (no repeats of an idea, even reworded).
    - 6 to 9 scenes, 18 to 28 seconds total. Scene types: hook, chat, filecard, checklist, prompt, calendar, compare, progress, stat, steps, cta (see `scenes.js`).
    - Scene 1 is a `hook`: a short, punchy line under 7 words, often "Stop …" or a surprising claim. Last scene is a `cta` with "Follow for more …" (no keyword unless told).

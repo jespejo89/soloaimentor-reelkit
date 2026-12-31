@@ -1,0 +1,20 @@
+{
+  "slug": "messy_notes_email",
+  "voice": "am_echo",
+  "speed": 1.25,
+  "scenes": [
+    {"say": "Stop writing client emails from scratch.", "type": "hook", "size": 118,
+     "lines": [["STOP", "WRITING"], ["CLIENT*o", "EMAILS"], ["FROM", "SCRATCH.*l"]]},
+    {"say": "Just dump your messy notes into Claude.", "type": "chat",
+     "ask": "call w/ Dana, wants logo by fri, price ok, send invoice??", "reply": "Got it. Here's a clean email:", "on_ask": "messy", "on_reply": "Claude"},
+    {"say": "Use one prompt, every time.", "type": "prompt", "label": "PASTE THIS", "note": "into Claude",
+     "text": "Turn these notes into a short, friendly client email. Keep every date and number. End with one clear next step.", "button": "Run"},
+    {"say": "You get the dates, the numbers, and a clear next step.", "type": "checklist", "label": "YOU GET",
+     "items": [{"text": "Every date kept", "on": "dates"}, {"text": "Every number kept", "on": "numbers"}, {"text": "One clear next step", "on": "step"}]},
+    {"say": "Read it once, fix anything wrong, then hit send.", "type": "steps", "label": "BEFORE YOU SEND",
+     "steps": [{"text": "Read it once", "on": "Read"}, {"text": "Fix anything wrong", "on": "fix"}, {"text": "Hit send", "on": "send"}]},
+    {"say": "Two minutes instead of twenty.", "type": "stat",
+     "top": {"value": "2", "unit": "MIN"}, "bottom": {"value": 20, "unit": "MIN BEFORE"}, "on": "minutes"},
+    {"say": "Follow for more prompts that save your week.", "type": "cta", "sub": "for more prompts that save your week"}
+  ]
+}
